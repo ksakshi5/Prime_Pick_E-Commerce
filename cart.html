@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            padding-top: 20px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: white;
+            font-size: 18px;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        #cartContainer {
+            width: 90%;
+            margin: 30px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .card {
+            width: 280px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            padding: 15px;
+            text-align: center;
+            transition: 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .prod-img {
+            height: 150px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 18px;
+            color: #e63946;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .remove-btn {
+            background: crimson;
+            color: white;
+        }
+
+        .remove-btn:hover {
+            background: darkred;
+            transform: scale(1.05);
+        }
+
+        .clear-btn {
+            display: block;
+            margin: 20px auto;
+            background: black;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #333;
+            transform: scale(1.05);
+        }
+
+        .total-box {
+            width: 300px;
+            margin: 20px auto;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .empty {
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🛒 Your Shopping Cart</h1>
+    <a href="./index.html" class="back-link">⬅ Back to Products</a>
+
+    <div id="cartContainer"></div>
+
+    <div class="total-box" id="totalPrice"></div>
+
+    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+
+    <script>
+
+        let cartContainer = document.getElementById("cartContainer")
+        let totalPrice = document.getElementById("totalPrice")
+
+        function getCartData() {
+            return JSON.parse(localStorage.getItem("cartData")) || []
+        }
+
+        function displayCart() {
+
+            let cartData = getCartData()
+
+            if (cartData.length === 0) {
+                cartContainer.innerHTML = "<div class='empty'>Your Cart is Empty 😢</div>"
+                totalPrice.innerHTML = ""
+                return
+            }
+
+            cartContainer.innerHTML = cartData.map((ele, index) => `
+                <div class="card">
+                    <img src="${ele.images[0]}" class="prod-img"/>
+                    <h3>${ele.title}</h3>
+                    <p class="price">₹${Math.round(ele.price * 90)}</p>
+                    <button class="remove-btn" onclick="removeItem(${index})">
+                        Remove
+                    </button>
+                </div>
+            `).join("")
+
+            calculateTotal(cartData)
+        }
+
+        function removeItem(index) {
+
+            let cartData = getCartData()
+
+            cartData.splice(index, 1)
+
+            localStorage.setItem("cartData", JSON.stringify(cartData))
+
+            displayCart()
+        }
+
+        function calculateTotal(cartData) {
+
+            let total = cartData.reduce((acc, ele) => {
+                return acc + Math.round(ele.price * 90)
+            }, 0)
+
+            totalPrice.innerHTML = "Total Price: ₹ " + total
+        }
+
+        function clearCart() {
+            localStorage.removeItem("cartData")
+            displayCart()
+        }
+
+        displayCart()
+
+    </script>
+
+</body>
+</html> 

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Prime Pick &#128081;</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:rgba(0,0,0,0.3);
+    color:white;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar a {
+    color:white;
+    text-decoration:none;
+    font-size:18px;
+}
+
+h1 {
+    text-align:center;
+    color:white;
+    margin-top:20px;
+}
+
+#searchProducts {
+    display:block;
+    margin:20px auto;
+    padding:12px;
+    width:40%;
+    border-radius:25px;
+    border:none;
+    font-size:16px;
+}
+
+#productContainer {
+    width:90%;
+    margin:auto;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+    padding-bottom:40px;
+}
+
+.card {
+    width: 280px;   
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    text-align: center;
+    transition: 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform:translateY(-10px) scale(1.02);
+}
+
+.image-wrapper {
+    width:100%;
+    height:200px;
+    overflow:hidden;
+}
+
+.prod-img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform 0.6s ease;
+}
+
+.image-wrapper:hover .prod-img {
+    transform:scale(1.2);
+}
+
+.price {
+    font-weight:bold;
+    color:#e63946;
+}
+
+.rating {
+    color:gold;
+}
+
+button {
+    margin:10px;
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    background:linear-gradient(45deg,#667eea,#764ba2);
+    color:white;
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+button:hover {
+    transform:translateY(-3px);
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+button:hover {
+    background:#764ba2;
+    transform:scale(1.05);
+}
+
+.cart-link {
+    position: relative;
+}
+
+.footer {
+    background: rgba(0,0,0,0.4);
+    color: white;
+    text-align: center;
+    padding: 25px 10px;
+    margin-top: 40px;
+}
+
+.footer-content h3 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.footer-content p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.socials {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 14px;
+}
+
+
+.loader{
+    width: 50px;
+    height: 50px;
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 40px auto;
+    display: none;
+}
+
+@keyframes spin{
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* MODAL STYLING */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: white;
+    width: 350px;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.modal-price {
+    font-weight: bold;
+    color: #e63946;
+}
+
+.close-btn {
+    float: right;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.filters {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.filters button {
+    margin: 5px;
+    padding: 8px 18px;
+    border-radius: 20px;
+}
+
+body{
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark{
+    background-color: #111827;   
+    color: #e5e7eb;              
+}
+
+body.dark h1{
+    color: #f9fafb;
+}
+
+/* Cards */
+body.dark .card{
+    background-color: #1f2937;   /* slate-800 */
+    border: 1px solid #374151;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.dark .card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+
+
+body.dark .price{
+    color: #60a5fa;   
+}
+
+/* Search Input */
+body.dark input{
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    color: #f3f4f6;
+}
+
+body.dark input::placeholder{
+    color: #9ca3af;
+}
+
+/* Category Buttons */
+body.dark .category-btn{
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    color: #e5e7eb;
+    transition: 0.2s;
+}
+
+body.dark .category-btn:hover{
+    background-color: #374151;
+}
+
+/* Active category */
+body.dark .category-btn.active{
+    background-color: #2563eb;
+    border: none;
+    color: white;
+}
+
+/* Dark Mode Toggle Button */
+.dark-btn{
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    background-color: #111827;
+    color: white;
+    transition: 0.2s ease;
+}
+
+.dark-btn:hover{
+    opacity: 0.9;
+}
+
+body.dark .dark-btn{
+    background-color: #2563eb;
+    color: white;
+}
+
+
+#sortSelect{
+    display:block;
+    margin:10px auto 20px auto;
+    padding:10px 15px;
+    border-radius:20px;
+    border:none;
+    font-size:15px;
+    cursor:pointer;
+}
+
+body.dark #sortSelect{
+    background:#1f2937;
+    color:#f3f4f6;
+    border:1px solid #374151;
+}
+
+.price-filter{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#priceRange{
+    width:40%;
+}
+
+#pagination{
+    text-align:center;
+    margin:20px;
+}
+
+#pagination button{
+    margin:5px;
+    padding:8px 12px;
+    border-radius:6px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header class="navbar">
+    <h2>Prime Pick &#128081;</h2>
+    <a href="./cart.html">Cart 🛒</a>
+</header>
+
+<button id="darkModeToggle" class="dark-btn">🌙 Dark Mode</button>
+
+<h1>Product Store</h1>
+
+<div class="filters" id="filterContainer"></div>
+
+<input type="search" id="searchProducts" placeholder="Search Products...">
+
+<select id="sortSelect">
+    <option value="default">Sort By</option>
+    <option value="low">Price: Low → High</option>
+    <option value="high">Price: High → Low</option>
+    <option value="rating">Rating ⭐</option>
+    <option value="newest">Newest</option>
+</select>
+
+<div class="price-filter">
+    <label>Max Price: ₹<span id="priceValue">50000</span></label>
+    <input type="range" id="priceRange" min="0" max="0" value="0">
+</div>
+
+<div id="pagination"></div>
+
+<div id="loader" class="loader"></div>
+
+<div id="productContainer"></div>
+
+
+
+<script>
+let container = document.getElementById("productContainer");
+let searchProducts = document.getElementById("searchProducts");
+let allProducts = [];
+let selectedCategory = "all";
+let selectedSort = "default";
+let maxPrice = 50000;
+let currentPage = 1;
+let productsPerPage = 8;
+
+function displayProducts(products){
+    container.innerHTML = products.map(ele=>{
+        let rounded = Math.round(ele.rating);
+        return `
+        <div class="card" onclick="openModal(${ele.id})">
+            <div class="image-wrapper">
+                <img src="${ele.images[0]}" class="prod-img">
+            </div>
+            <h3>${ele.title}</h3>
+            <p class="price">₹${Math.round(ele.price*90)}</p>
+            <p class="rating">${"★".repeat(rounded)}${"☆".repeat(5-rounded)}</p>
+            <button onclick="addToCart(${ele.id})">Add To Cart</button>
+        </div>
+        `
+    }).join("");
+}
+
+function addToCart(id){
+    let cartData = JSON.parse(localStorage.getItem("cartData")) || [];
+    let product = allProducts.find(ele=>ele.id===id);
+
+    if(cartData.find(item=>item.id===id)){
+        alert("Product already in cart!");
+        return;
+    }
+
+    cartData.push(product);
+    localStorage.setItem("cartData",JSON.stringify(cartData));
+    alert("Product added to cart 🛒");
+}
+
+document.getElementById("searchProducts").addEventListener("input", function(){
+    applyFilters();
+});
+document.getElementById("sortSelect").addEventListener("change", function(){
+    selectedSort = this.value;
+    applyFilters();
+});
+document.getElementById("priceRange").addEventListener("input", function(){
+    maxPrice = Number(this.value);
+    document.getElementById("priceValue").innerText = maxPrice;
+    currentPage = 1;  
+    applyFilters();
+});
+
+function applyFilters(){
+    currentPage = 1; 
+    let searchValue = document.getElementById("searchProducts").value.toLowerCase();
+    let filtered = allProducts.filter(product => {
+        let matchCategory = selectedCategory === "all" || product.category === selectedCategory;
+        let matchSearch = product.title.toLowerCase().includes(searchValue);
+        let matchPrice = product.price * 90 <= maxPrice;
+        return matchCategory && matchSearch && matchPrice;
+    });
+
+    // SORTING
+    if(selectedSort === "low"){
+        filtered.sort((a,b) => a.price - b.price);
+    }
+    else if(selectedSort === "high"){
+        filtered.sort((a,b) => b.price - a.price);
+    }
+    else if(selectedSort === "rating"){
+        filtered.sort((a,b) => b.rating - a.rating);
+    }
+    else if(selectedSort === "newest"){
+        filtered.sort((a,b) => b.id - a.id);
+    }
+
+    // PAGINATION
+    let start = (currentPage - 1) * productsPerPage;
+    let end = start + productsPerPage;
+    let paginatedProducts = filtered.slice(start,end);
+
+    displayProducts(paginatedProducts);
+    setupPagination(filtered.length);
+}
+
+function setupPagination(totalProducts){
+
+    let pageCount = Math.ceil(totalProducts / productsPerPage);
+    let pagination = document.getElementById("pagination");
+
+    pagination.innerHTML = "";
+
+    for(let i=1; i<=pageCount; i++){
+        pagination.innerHTML += `<button onclick="changePage(${i})">${i}</button>`;
+    }
+}
+
+function changePage(page){
+    currentPage = page;
+    applyFilters();
+}
+
+async function fetchProducts(){
+
+    let loader = document.getElementById("loader");
+    loader.style.display = "block";
+
+    let response = await fetch("https://dummyjson.com/products");
+    let data = await response.json();
+    allProducts = data.products;
+
+    loader.style.display = "none";
+
+    let maxProductPrice = Math.max(...allProducts.map(p => p.price));
+    let priceRange = document.getElementById("priceRange");
+    let priceValue = document.getElementById("priceValue");
+
+    priceRange.max = Math.round(maxProductPrice);
+    priceRange.value = Math.round(maxProductPrice);
+    priceValue.innerText = Math.round(maxProductPrice);
+
+    maxPrice = Math.round(maxProductPrice);
+
+    generateCategoryButtons(allProducts);
+    applyFilters();
+}
+fetchProducts();
+
+
+function generateCategoryButtons(products){
+
+    let filterContainer = document.getElementById("filterContainer");
+    let categories = ["all", ...new Set(products.map(p => p.category))];
+    filterContainer.innerHTML = categories.map(cat => `
+        <button onclick="filterCategory('${cat}')">
+            ${cat.toUpperCase()}
+        </button>
+    `).join("");
+}
+
+
+function openModal(id){
+    let product = allProducts.find(p => p.id === id);
+    document.getElementById("modalImage").src = product.images[0];
+    document.getElementById("modalTitle").textContent = product.title;
+    document.getElementById("modalPrice").textContent = "₹" + Math.round(product.price * 90);
+    document.getElementById("modalDesc").textContent = product.description;
+    document.getElementById("productModal").style.display = "flex";
+}
+
+function closeModal(){
+    document.getElementById("productModal").style.display = "none";
+}
+
+function filterCategory(category){
+    selectedCategory = category;
+    applyFilters();
+}
+
+let darkBtn = document.getElementById("darkModeToggle");
+if(localStorage.getItem("theme") === "dark"){
+    document.body.classList.add("dark");
+    darkBtn.innerText = "☀ Light Mode";
+}
+darkBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    if(document.body.classList.contains("dark")){
+        darkBtn.innerText = "☀ Light Mode";
+        localStorage.setItem("theme","dark");
+    }else{
+        darkBtn.innerText = "🌙 Dark Mode";
+        localStorage.setItem("theme","light");
+    }
+});
+
+
+</script>
+
+
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <img id="modalImage" class="modal-img">
+        <h3 id="modalTitle"></h3>
+        <p id="modalPrice" class="modal-price"></p>
+        <p id="modalDesc"></p>
+    </div>
+</div>
+
+
+<footer class="footer">
+    <div class="footer-content">
+        <h3>Prime Pick 👑</h3>
+        <p>Only the Best. Always.</p>
+        <p>© 2026 Prime Pick. All Rights Reserved.</p>
+        <div class="socials">
+            <span>📧 support@primepick.com</span>
+            <span>📞 +91 98765 43210</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
